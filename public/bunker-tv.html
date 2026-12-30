@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>☢️ Новогодний Бункер 2027 — ТВ</title>
+  <link rel="stylesheet" href="/tv.css" />
+  <link rel="stylesheet" href="/bunker-tv.css" />
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="garland" id="garland"></div>
+
+  <div class="app" id="appRoot">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">☢️</div>
+        <div>
+          <div class="brand-title">НОВОГОДНИЙ БУНКЕР 2027</div>
+          <div class="brand-sub" id="connectionBadge">Подключение к серверу…</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <a class="btn" href="/svoya" style="text-decoration:none;">🎄 Своя Игра</a>
+        <button class="btn" id="btnSpeechTimer" title="Таймер речи 35 сек">⏱️ 35с речь</button>
+        <button class="btn btn-red" id="btnVote" title="Начать голосование с телефонов">🗳️ Голосование</button>
+        <button class="btn" id="btnJoke" title="Подколка от ИИ-ведущего">🎤 Подколка</button>
+        <button class="btn active" id="btnSfx">🔊 Звук</button>
+        <button class="btn" id="btnVoice">🗣️ Голос: выкл</button>
+        <button class="btn" id="btnQrModal">📱 QR</button>
+        <button class="btn" id="btnFullscreen">⛶ ТВ</button>
+      </div>
+    </header>
+
+    <!-- AI Host Banner -->
+    <section class="host-bar">
+      <div class="host-avatar-wrap" style="background:radial-gradient(circle at 30% 30%, #ff9f1c, #b5173c);">
+        <span>🎙️</span>
+        <span class="host-mood-badge" id="hostMood">✨</span>
+      </div>
+      <div class="host-speech">
+        <div class="host-name">ИИ-Ведущий • Комендант Бункера</div>
+        <div class="host-text" id="hostText">Подготавливаем герметичные двери бункера…</div>
+      </div>
+    </section>
+
+    <!-- Main Stage -->
+    <main class="stage" id="stage"></main>
+
+    <!-- Footer Bar -->
+    <footer id="footerBar"></footer>
+  </div>
+
+  <!-- Quick QR Overlay -->
+  <div id="qrOverlay" style="display:none; position:fixed; inset:0; z-index:80; background:rgba(4,10,28,0.84); backdrop-filter:blur(8px); align-items:center; justify-content:center;">
+    <div class="glass-panel qr-panel" style="max-width:420px; width:90%;">
+      <h2 style="font-size:24px;">📱 Подключить телефон в Бункер</h2>
+      <div class="qr-box"><img id="modalQrImg" alt="QR" /></div>
+      <div class="join-url" id="modalJoinUrl"></div>
+      <button class="btn btn-gold" id="btnCloseQrModal">Закрыть</button>
+    </div>
+  </div>
+
+  <script src="/qr.js"></script>
+  <script src="/sfx.js"></script>
+  <script src="/bunker-tv.js"></script>
+</body>
+</html>

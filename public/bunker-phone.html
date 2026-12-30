@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>☢️ Карточка игрока — Бункер</title>
+  <style>
+    :root {
+      --bg: #07122e;
+      --card: rgba(16, 35, 80, 0.9);
+      --gold: #ffd166;
+      --green: #2ee59d;
+      --red: #ff4d6d;
+      --cyan: #4cc9f0;
+      --text: #f5f8ff;
+      --muted: #9eb4dc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100%;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #173472 0%, #07122e 65%, #04091a 100%);
+    }
+    .wrap {
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid rgba(255, 209, 102, 0.32);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+    .me-badge { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; }
+    .pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(46, 229, 157, 0.2);
+      color: var(--green);
+      border: 1px solid var(--green);
+    }
+    .pill.dead { background: rgba(255, 77, 109, 0.2); color: var(--red); border-color: var(--red); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      border-radius: 20px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4);
+    }
+    h1 { font-size: 22px; font-weight: 900; color: var(--gold); }
+    p { font-size: 14px; color: var(--muted); line-height: 1.4; }
+    .input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      color: #fff;
+      font-size: 18px;
+      padding: 13px 15px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--gold); }
+    .avatar-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .av-btn {
+      font-size: 30px; padding: 9px; border-radius: 14px;
+      background: rgba(255,255,255,0.08); border: 2px solid transparent; cursor: pointer;
+    }
+    .av-btn.selected { background: rgba(255, 209, 102, 0.25); border-color: var(--gold); }
+
+    .btn-primary {
+      width: 100%; border: none; border-radius: 14px; padding: 15px;
+      font-size: 18px; font-weight: 900;
+      background: linear-gradient(135deg, #ffd166, #ff8c42);
+      color: #1b1000; cursor: pointer;
+    }
+    .btn-red {
+      width: 100%; border: none; border-radius: 14px; padding: 14px;
+      font-size: 17px; font-weight: 800;
+      background: linear-gradient(135deg, #ff4d6d, #d90429);
+      color: #fff; cursor: pointer;
+    }
+    .btn-sec {
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+      color: #fff; border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+
+    .trait-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .trait-item.revealed {
+      background: rgba(46, 229, 157, 0.12);
+      border-color: rgba(46, 229, 157, 0.4);
+    }
+    .trait-info { flex: 1; min-width: 0; }
+    .trait-lbl { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .trait-val { font-size: 15px; font-weight: 800; margin-top: 2px; line-height: 1.25; }
+    .rev-btn {
+      border: none; border-radius: 10px; padding: 8px 11px;
+      background: linear-gradient(135deg, #ffd166, #ff9f1c);
+      color: #1c1100; font-size: 12px; font-weight: 900; cursor: pointer; flex-shrink: 0;
+    }
+    .rev-done {
+      font-size: 12px; font-weight: 800; color: var(--green); flex-shrink: 0;
+    }
+
+    .special-box {
+      background: linear-gradient(135deg, rgba(199, 125, 255, 0.18), rgba(76, 201, 240, 0.15));
+      border: 1px solid #c77dff;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .special-box.used { opacity: 0.45; }
+
+    .vote-choice {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 77, 109, 0.4);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .vote-choice:active { background: rgba(255, 77, 109, 0.35); transform: scale(0.98); }
+
+    .conn { text-align: center; font-size: 12px; color: var(--muted); margin-top: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="root">
+    <div class="card" style="text-align:center; margin-top:40px;">
+      <h1>☢️ Подключение к Бункеру…</h1>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const AVATARS = ['🧑‍🚀', '🦊', '🐧', '🎅', '🧝', '🐻‍❄️', '🦉', '🦌'];
+      let selectedAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+      let playerId = localStorage.getItem('ny_bunker_player_id') || null;
+      let state = null;
+      let ws = null;
+      let connected = false;
+      let pickingSpecialTarget = false;
+
+      function connect() {
+        const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+        ws = new WebSocket(`${proto}://${location.host}`);
+        ws.onopen = () => {
+          connected = true;
+          ws.send(JSON.stringify({ type: 'bunker_register_phone', playerId }));
+        };
+        ws.onmessage = ev => {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'bunker_joined') {
+            playerId = msg.playerId;
+            localStorage.setItem('ny_bunker_player_id', playerId);
+          } else if (msg.type === 'bunker_kicked') {
+            playerId = null;
+            localStorage.removeItem('ny_bunker_player_id');
+          } else if (msg.type === 'bunker_state') {
+            state = msg.state;
+            render();
+          }
+        };
+        ws.onclose = () => {
+          connected = false;
+          render();
+          setTimeout(connect, 1500);
+        };
+      }
+      connect();
+
+      function send(obj) {
+        if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj));
+      }
+      function esc(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      function vib(p) {
+        if (navigator.vibrate) try { navigator.vibrate(p); } catch {}
+      }
+
+      function render() {
+        const root = document.getElementById('root');
+        if (!state) return;
+
+        const me = state.me;
+        if (!me) {
+          const existingHtml = state.players.length
+            ? `<div style="margin-top:6px;">
+                <p style="margin-bottom:8px;">Или выберите себя из списка:</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  ${state.players.map(p => `<button class="btn-sec" data-att="${esc(p.id)}">${esc(p.avatar)} ${esc(p.name)}</button>`).join('')}
+                </div>
+              </div>`
+            : '';
+
+          root.innerHTML = `
+            <div class="card" style="margin-top:14px;">
+              <h1>☢️ Новогодний Бункер</h1>
+              <p>Введите ваше имя и выберите аватар — скоро вы получите секретную карточку выжившего!</p>
+              <input class="input" id="nameInp" placeholder="Ваше имя (например: Паша)" maxlength="20" />
+              <div class="avatar-grid">
+                ${AVATARS.map(av => `<button class="av-btn ${av === selectedAvatar ? 'selected' : ''}" data-av="${av}">${av}</button>`).join('')}
+              </div>
+              <button class="btn-primary" id="btnJoin">🚀 ВОЙТИ В БУНКЕР</button>
+              ${existingHtml}
+            </div>
+            <div class="conn">${connected ? '🟢 Связь с ТВ установлена' : '🔴 Переподключение…'}</div>
+          `;
+
+          root.querySelectorAll('[data-av]').forEach(b => {
+            b.onclick = () => {
+              selectedAvatar = b.dataset.av;
+              root.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('selected', x.dataset.av === selectedAvatar));
+            };
+          });
+          document.getElementById('btnJoin').onclick = () => {
+            const name = document.getElementById('nameInp').value.trim();
+            if (!name) { vib(40); document.getElementById('nameInp').focus(); return; }
+            vib(30);
+            send({ type: 'bunker_join', name, avatar: selectedAvatar });
+          };
+          root.querySelectorAll('[data-att]').forEach(b => {
+            b.onclick = () => { vib(30); send({ type: 'bunker_attach', playerId: b.dataset.att }); };
+          });
+          return;
+        }
+
+        const headerHtml = `
+          <div class="header">
+            <div class="me-badge">
+              <span style="font-size:26px;">${esc(me.avatar)}</span>
+              <span>${esc(me.name)}</span>
+            </div>
+            <div class="pill ${me.alive ? '' : 'dead'}">${me.alive ? (me.immune ? '🛡️ Иммунитет' : '🟢 В игре') : '❄️ Изгнан'}</div>
+          </div>
+        `;
+
+        let bodyHtml = '';
+
+        if (state.phase === 'lobby') {
+          bodyHtml = `
+            <div class="card" style="text-align:center; padding:28px 18px;">
+              <div style="font-size:66px;">${esc(me.avatar)}</div>
+              <h1>Вы у входа в бункер!</h1>
+              <p>Ждём, пока подключатся все 6 членов семьи и ведущий раздаст секретные карты.</p>
+              <button class="btn-sec" id="btnLeave" style="margin-top:8px;">Сменить имя</button>
+            </div>
+          `;
+        } else if (state.phase === 'voting' && me.alive) {
+          if (me.myVote) {
+            const votedPlayer = state.players.find(p => p.id === me.myVote);
+            bodyHtml = `
+              <div class="card" style="text-align:center; padding:28px 16px;">
+                <div style="font-size:64px;">✅</div>
+                <h1>Голос принят!</h1>
+                <p>Вы проголосовали против: <b>${esc(votedPlayer ? votedPlayer.name : '')}</b>.<br/>Смотрите результаты на ТВ!</p>
+              </div>
+            `;
+          } else {
+            const candidates = state.players.filter(p => {
+              if (!p.alive || p.id === me.id || p.immune) return false;
+              if (state.tieCandidates && !state.tieCandidates.includes(p.id)) return false;
+              return true;
+            });
+            bodyHtml = `
+              <div class="card">
+                <h1 style="color:var(--red);">🗳️ Тайное голосование</h1>
+                <p>Нажмите на игрока, которого вы хотите <b>выгнать</b> из бункера в этом раунде:</p>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                  ${candidates.map(p => `
+                    <button class="vote-choice" data-vote="${esc(p.id)}">
+                      <span>${esc(p.avatar)} ${esc(p.name)}</span>
+                      <span style="font-size:14px; color:var(--red);">Выгнать ✕</span>
+                    </button>`).join('')}
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          // Show secret dossier (playing / vote_result / gameover / exiled)
+          const traitsHtml = state.traitMeta.map(m => {
+            const isRev = Boolean(me.revealed && me.revealed[m.key]);
+            const canReveal = state.phase === 'playing' && me.alive && !isRev;
+            return `
+              <div class="trait-item ${isRev ? 'revealed' : ''}">
+                <div style="font-size:22px;">${m.icon}</div>
+                <div class="trait-info">
+                  <div class="trait-lbl">${m.label}</div>
+                  <div class="trait-val">${esc(me.traits ? me.traits[m.key] : '—')}</div>
+                </div>
+                ${
+                  isRev
+                    ? '<div class="rev-done">✅ На ТВ</div>'
+                    : canReveal
+                      ? `<button class="rev-btn" data-rev="${m.key}">👁️ Открыть</button>`
+                      : '<div style="font-size:12px; color:var(--muted);">🔒</div>'
+                }
+              </div>`;
+          }).join('');
+
+          let specialHtml = '';
+          if (me.special) {
+            const canUse = state.phase === 'playing' && me.alive && !me.specialUsed;
+            let targetPicker = '';
+            if (pickingSpecialTarget && canUse && me.special.needsTarget) {
+              const others = state.players.filter(p => p.alive && p.id !== me.id);
+              targetPicker = `
+                <div style="display:flex; flex-direction:column; gap:6px; margin-top:6px;">
+                  <div style="font-size:13px; color:var(--gold); font-weight:700;">Выберите игрока:</div>
+                  ${others.map(p => `<button class="btn-sec" data-sp-target="${esc(p.id)}">${esc(p.avatar)} ${esc(p.name)}</button>`).join('')}
+                  <button class="btn-sec" id="btnCancelSp" style="opacity:0.7;">Отмена</button>
+                </div>`;
+            }
+
+            specialHtml = `
+              <div class="special-box ${me.specialUsed ? 'used' : ''}">
+                <div style="font-size:12px; font-weight:800; color:#e0aaff; text-transform:uppercase;">⚡ Секретная спецкарта (1 раз за игру)</div>
+                <div style="font-size:18px; font-weight:900;">${esc(me.special.title)}</div>
+                <div style="font-size:13px; color:#e2e8f0;">${esc(me.special.desc)}</div>
+                ${
+                  me.specialUsed
+                    ? '<div style="font-size:13px; color:var(--muted); font-weight:700;">✅ Уже использована</div>'
+                    : canUse && !pickingSpecialTarget
+                      ? `<button class="btn-primary" id="btnUseSpecial" style="padding:11px; font-size:15px;">⚡ ПРИМЕНИТЬ СЕЙЧАС</button>`
+                      : ''
+                }
+                ${targetPicker}
+              </div>
+            `;
+          }
+
+          bodyHtml = `
+            ${!me.alive ? `<div class="card" style="border-color:var(--red); text-align:center;"><b style="color:var(--red);">❄️ Вы остались за дверью бункера!</b><p>Можете болеть за остальных и комментировать дебаты!</p></div>` : ''}
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h1>🔒 Ваше досье</h1>
+                <span style="font-size:12px; color:var(--muted);">Не показывайте экран!</span>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:8px;">${traitsHtml}</div>
+              ${specialHtml}
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          ${headerHtml}
+          ${bodyHtml}
+          <div class="conn">${connected ? '🟢 Онлайн • Раунд ' + state.round : '🔴 Переподключение…'}</div>
+        `;
+
+        const btnLeave = document.getElementById('btnLeave');
+        if (btnLeave) {
+          btnLeave.onclick = () => {
+            playerId = null;
+            localStorage.removeItem('ny_bunker_player_id');
+            send({ type: 'bunker_register_phone', playerId: null });
+          };
+        }
+
+        root.querySelectorAll('[data-rev]').forEach(btn => {
+          btn.onclick = () => {
+            vib(35);
+            send({ type: 'bunker_reveal_trait', traitKey: btn.dataset.rev });
+          };
+        });
+
+        root.querySelectorAll('[data-vote]').forEach(btn => {
+          btn.onclick = () => {
+            vib([40, 20, 40]);
+            send({ type: 'bunker_cast_vote', targetId: btn.dataset.vote });
+          };
+        });
+
+        const btnUseSp = document.getElementById('btnUseSpecial');
+        if (btnUseSp) {
+          btnUseSp.onclick = () => {
+            if (me.special && me.special.needsTarget) {
+              pickingSpecialTarget = true;
+              render();
+            } else {
+              vib([50, 30, 50]);
+              send({ type: 'bunker_use_special' });
+            }
+          };
+        }
+
+        root.querySelectorAll('[data-sp-target]').forEach(btn => {
+          btn.onclick = () => {
+            vib([50, 30, 50]);
+            pickingSpecialTarget = false;
+            send({ type: 'bunker_use_special', targetId: btn.dataset.spTarget });
+          };
+        });
+
+        const btnCancelSp = document.getElementById('btnCancelSp');
+        if (btnCancelSp) {
+          btnCancelSp.onclick = () => { pickingSpecialTarget = false; render(); };
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

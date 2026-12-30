@@ -121,7 +121,7 @@
 
   async function fetchServerInfo(customIp = '') {
     try {
-      const q = customIp ? `?ip=${encodeURIComponent(customIp)}` : '';
+      const q = customIp ? `?game=svoya&ip=${encodeURIComponent(customIp)}` : '?game=svoya';
       const res = await fetch('/api/info' + q);
       serverInfo = await res.json();
       if (serverInfo.joinUrl && window.renderQRDataUrl) {

@@ -23,6 +23,9 @@ if (fs.existsSync(envPath)) {
 
 const { ROUNDS, FINAL_QUESTION } = require('./data/questions');
 const { generateHostLine, generateGeminiHostLine, GEMINI_EVENTS } = require('./data/hostEngine');
+const { createBunkerController } = require('./lib/bunkerGame');
+
+const bunker = createBunkerController();
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -85,8 +88,10 @@ const server = http.createServer((req, res) => {
 
   if (pathname === '/api/info') {
     const customIp = parsed.searchParams.get('ip');
+    const game = parsed.searchParams.get('game') || 'bunker';
     const activeIp = customIp || primaryIP;
-    const url = `http://${activeIp}:${PORT}/play`;
+    const playRoute = game === 'svoya' ? '/play-svoya' : '/play';
+    const url = `http://${activeIp}:${PORT}${playRoute}`;
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
     res.end(
       JSON.stringify({
@@ -100,7 +105,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  let relPath = pathname === '/' ? '/tv.html' : pathname === '/play' ? '/phone.html' : pathname;
+  let relPath = pathname;
+  if (pathname === '/') relPath = '/bunker-tv.html';
+  else if (pathname === '/play') relPath = '/bunker-phone.html';
+  else if (pathname === '/svoya') relPath = '/tv.html';
+  else if (pathname === '/play-svoya') relPath = '/phone.html';
   const safePath = path.normalize(relPath).replace(/^(\.\.[/\\])+/, '');
   const filePath = path.join(PUBLIC_DIR, safePath);
 
@@ -381,6 +390,11 @@ wss.on('connection', ws => {
     try {
       msg = JSON.parse(raw.toString());
     } catch {
+      return;
+    }
+
+    // Route Bunker messages to Bunker controller
+    if (bunker.handleMessage(ws, msg)) {
       return;
     }
 
@@ -831,6 +845,7 @@ wss.on('connection', ws => {
   });
 
   ws.on('close', () => {
+    bunker.handleClose(ws);
     tvSockets.delete(ws);
     if (phoneSockets.has(ws)) {
       phoneSockets.delete(ws);
@@ -875,10 +890,11 @@ function handleBuzz(teamId) {
 server.listen(PORT, '0.0.0.0', () => {
   console.log('');
   console.log('======================================================');
-  console.log('  🎄 НОВОГОДНЯЯ СВОЯ ИГРА ЗАПУЩЕНА! 🎄');
+  console.log('  ☢️ НОВОГОДНИЙ БУНКЕР + 🎄 СВОЯ ИГРА ЗАПУЩЕНЫ!       ');
   console.log('======================================================');
-  console.log(`  📺 Экран ТВ (открыть на ноутбуке):  http://localhost:${PORT}`);
-  console.log(`  📱 Телефоны команд (по Wi-Fi):      ${joinUrl}`);
+  console.log(`  ☢️ Бункер (ТВ на ноутбуке):         http://localhost:${PORT}`);
+  console.log(`  📱 Бункер (телефоны по Wi-Fi):      ${joinUrl}`);
+  console.log(`  🎄 Своя Игра (ТВ):                  http://localhost:${PORT}/svoya`);
   console.log(`  🎅 ИИ-ведущий:                      ${process.env.GEMINI_API_KEY ? 'Gemini API + встроенный фолбэк' : 'Встроенный (офлайн)'}`);
   if (localIPs.length > 1) {
     console.log('  🌐 Все найденные IP ноутбука:');
