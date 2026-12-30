@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>📱 Пульт команды — Своя Игра</title>
+  <style>
+    :root {
+      --bg: #07122e;
+      --card: rgba(18, 38, 86, 0.88);
+      --gold: #ffd166;
+      --green: #2ee59d;
+      --red: #ff4d6d;
+      --cyan: #4cc9f0;
+      --text: #f6f9ff;
+      --muted: #9eb4dc;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      min-height: 100%;
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      color: var(--text);
+      background: radial-gradient(circle at top, #173472 0%, #07122e 65%, #04091a 100%);
+    }
+    .wrap {
+      min-height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      border-radius: 18px;
+      padding: 12px 16px;
+    }
+    .team-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .team-score {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.4);
+    }
+    .center-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 16px;
+    }
+    h1 { font-size: 24px; font-weight: 900; color: var(--gold); }
+    p { font-size: 15px; color: var(--muted); line-height: 1.4; }
+    .input {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      color: #fff;
+      font-size: 18px;
+      padding: 14px 16px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--gold); }
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .av-btn {
+      font-size: 32px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.08);
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+    .av-btn.selected {
+      background: rgba(255, 209, 102, 0.25);
+      border-color: var(--gold);
+      transform: scale(1.06);
+    }
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 19px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffd166, #ff8c42);
+      color: #1b1000;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 166, 52, 0.35);
+    }
+    .btn-secondary {
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Giant Buzzer Button */
+    .buzzer-btn {
+      width: min(76vw, 290px);
+      height: min(76vw, 290px);
+      border-radius: 50%;
+      border: 8px solid rgba(255, 255, 255, 0.35);
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+    .buzzer-btn.ready {
+      background: radial-gradient(circle at 35% 30%, #ff6b8b, #e01e37 65%, #9e0022 100%);
+      box-shadow: 0 14px 0 #7a0019, 0 0 45px rgba(255, 77, 109, 0.75);
+      animation: buzzPulse 1.3s infinite ease-in-out;
+    }
+    .buzzer-btn.ready:active {
+      transform: translateY(10px) scale(0.96);
+      box-shadow: 0 4px 0 #7a0019, 0 0 25px rgba(255, 77, 109, 0.9);
+    }
+    .buzzer-btn.you-buzzed {
+      background: radial-gradient(circle at 35% 30%, #56f0b0, #12b886 70%, #087f5b 100%);
+      box-shadow: 0 10px 0 #065f46, 0 0 45px rgba(46, 229, 157, 0.8);
+      color: #032216;
+    }
+    .buzzer-btn.locked {
+      background: radial-gradient(circle at 35% 30%, #475569, #1e293b 75%);
+      box-shadow: 0 8px 0 #0f172a;
+      color: #94a3b8;
+      border-color: rgba(255,255,255,0.12);
+    }
+
+    @keyframes buzzPulse {
+      0%, 100% { box-shadow: 0 14px 0 #7a0019, 0 0 30px rgba(255, 77, 109, 0.6); }
+      50% { box-shadow: 0 14px 0 #7a0019, 0 0 60px rgba(255, 209, 102, 0.95); }
+    }
+
+    .q-preview {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px;
+      font-size: 16px;
+      line-height: 1.35;
+      width: 100%;
+    }
+    .wager-val {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--gold);
+      height: 28px;
+    }
+    .conn-bar {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="root">
+    <div class="center-area">
+      <h1>🎄 Подключение…</h1>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const AVATARS = ['🎅', '🦌', '⛄', '🎄', '🦊', '🐧', '🐻‍❄️', '🎁'];
+      let selectedAvatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
+      let teamId = localStorage.getItem('ny_svoya_team_id') || null;
+      let state = null;
+      let ws = null;
+      let connected = false;
+
+      function connect() {
+        const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+        ws = new WebSocket(`${proto}://${location.host}`);
+
+        ws.onopen = () => {
+          connected = true;
+          ws.send(JSON.stringify({ type: 'register_phone', teamId }));
+        };
+
+        ws.onmessage = ev => {
+          const msg = JSON.parse(ev.data);
+          if (msg.type === 'joined') {
+            teamId = msg.teamId;
+            localStorage.setItem('ny_svoya_team_id', teamId);
+          } else if (msg.type === 'kicked') {
+            teamId = null;
+            localStorage.removeItem('ny_svoya_team_id');
+          } else if (msg.type === 'state') {
+            state = msg.state;
+            render();
+          }
+        };
+
+        ws.onclose = () => {
+          connected = false;
+          render();
+          setTimeout(connect, 1500);
+        };
+      }
+      connect();
+
+      function send(payload) {
+        if (ws && ws.readyState === 1) {
+          ws.send(JSON.stringify(payload));
+        }
+      }
+
+      function esc(s) {
+        return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function vibrate(pattern) {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(pattern); } catch {}
+        }
+      }
+
+      function render() {
+        const root = document.getElementById('root');
+        if (!state) {
+          root.innerHTML = `<div class="center-area"><h1>🎄 Подключаемся к ТВ…</h1></div>`;
+          return;
+        }
+
+        const myTeam = state.myTeam;
+
+        // --- JOIN SCREEN ---
+        if (!myTeam) {
+          const existingHtml = state.teams.length
+            ? `<div style="margin-top:6px;">
+                <p style="margin-bottom:8px;">Или подключитесь к уже созданной команде:</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                  ${state.teams
+                    .map(t => `<button class="btn-secondary" data-attach="${esc(t.id)}">${esc(t.avatar)} ${esc(t.name)}</button>`)
+                    .join('')}
+                </div>
+              </div>`
+            : '';
+
+          root.innerHTML = `
+            <div class="center-area" style="justify-content:flex-start; padding-top:12px;">
+              <h1>🎄 Новогодняя Своя Игра</h1>
+              <p>Введите название вашей команды (2 человека) и выберите аватар</p>
+              <div class="card" style="width:100%; text-align:left;">
+                <input class="input" id="teamNameInput" placeholder="Например: Оливьешки или Паша и Марина" maxlength="24" />
+                <div class="avatar-grid">
+                  ${AVATARS.map(av => `<button class="av-btn ${av === selectedAvatar ? 'selected' : ''}" data-av="${av}">${av}</button>`).join('')}
+                </div>
+                <button class="btn-primary" id="btnJoin">🚀 ВОЙТИ В ИГРУ</button>
+                ${existingHtml}
+              </div>
+              <div class="conn-bar">${connected ? '🟢 Связь с ноутбуком установлена' : '🔴 Переподключение…'}</div>
+            </div>
+          `;
+
+          root.querySelectorAll('[data-av]').forEach(b => {
+            b.onclick = () => {
+              selectedAvatar = b.dataset.av;
+              root.querySelectorAll('[data-av]').forEach(x => x.classList.toggle('selected', x.dataset.av === selectedAvatar));
+            };
+          });
+
+          document.getElementById('btnJoin').onclick = () => {
+            const name = document.getElementById('teamNameInput').value.trim();
+            if (!name) {
+              vibrate(50);
+              document.getElementById('teamNameInput').focus();
+              return;
+            }
+            vibrate(30);
+            send({ type: 'join_team', name, avatar: selectedAvatar });
+          };
+
+          root.querySelectorAll('[data-attach]').forEach(b => {
+            b.onclick = () => {
+              vibrate(30);
+              send({ type: 'attach_team', teamId: b.dataset.attach });
+            };
+          });
+          return;
+        }
+
+        // --- HEADER FOR JOINED TEAM ---
+        const headerHtml = `
+          <div class="header">
+            <div class="team-badge">
+              <span style="font-size:28px;">${esc(myTeam.avatar)}</span>
+              <span>${esc(myTeam.name)}</span>
+            </div>
+            <div class="team-score">${myTeam.score}</div>
+          </div>
+        `;
+
+        let bodyHtml = '';
+
+        if (state.phase === 'lobby') {
+          bodyHtml = `
+            <div class="center-area">
+              <div style="font-size:74px;">${esc(myTeam.avatar)}</div>
+              <h1>Вы в игре!</h1>
+              <p>Смотрите на телевизор — ждём остальные команды и старт игры!</p>
+              <button class="btn-secondary" id="btnLeave" style="margin-top:16px;">Сменить команду</button>
+            </div>
+          `;
+        } else if (state.phase === 'board' || state.phase === 'cat_transfer') {
+          const isOurTurn = state.activeTeamId === myTeam.id;
+          bodyHtml = `
+            <div class="center-area">
+              <div style="font-size:66px;">${isOurTurn ? '👉📺' : '👀📺'}</div>
+              <h1>${isOurTurn ? 'Ваш ход!' : 'Смотрите на ТВ'}</h1>
+              <p>${isOurTurn ? 'Выбирайте категорию и стоимость вопроса на экране!' : 'Сейчас другая команда выбирает вопрос. Держите палец наготове!'}</p>
+            </div>
+          `;
+        } else if (state.phase === 'question' && state.currentQuestion) {
+          const isMeBuzzed = state.buzz.buzzedTeamId === myTeam.id;
+          const isLockedOut = (state.buzz.lockedOutTeamIds || []).includes(myTeam.id);
+          const otherBuzzed = state.buzz.buzzedTeamId && !isMeBuzzed;
+          const otherTeam = otherBuzzed ? state.teams.find(t => t.id === state.buzz.buzzedTeamId) : null;
+
+          let btnClass = 'locked';
+          let btnIcon = '🔒';
+          let btnText = 'ЖДЁМ…';
+          let disabled = true;
+
+          if (isMeBuzzed) {
+            btnClass = 'you-buzzed';
+            btnIcon = '🎤';
+            btnText = 'ОТВЕЧАЙТЕ!';
+          } else if (isLockedOut) {
+            btnClass = 'locked';
+            btnIcon = '❌';
+            btnText = 'МИМО';
+          } else if (otherBuzzed) {
+            btnClass = 'locked';
+            btnIcon = '⏳';
+            btnText = otherTeam ? otherTeam.name : 'ДРУГИЕ';
+          } else if (state.buzz.open) {
+            btnClass = 'ready';
+            btnIcon = '🔔';
+            btnText = 'ОТВЕТИТЬ!';
+            disabled = false;
+          }
+
+          bodyHtml = `
+            <div class="center-area">
+              <div class="q-preview">
+                <div style="color:var(--gold); font-weight:800; font-size:13px; margin-bottom:4px;">
+                  ${esc(state.currentQuestion.category)} • ${state.currentQuestion.points}
+                </div>
+                <div>${esc(state.currentQuestion.text)}</div>
+              </div>
+
+              <button class="buzzer-btn ${btnClass}" id="btnBuzz" ${disabled ? 'disabled' : ''}>
+                <span style="font-size:58px;">${btnIcon}</span>
+                <span>${esc(btnText)}</span>
+              </button>
+            </div>
+          `;
+        } else if (state.phase === 'final_wager') {
+          const maxWager = Math.max(myTeam.score, 500);
+          const alreadyDone = myTeam.finalWager !== null && myTeam.finalWager !== undefined;
+
+          if (alreadyDone) {
+            bodyHtml = `
+              <div class="center-area">
+                <div style="font-size:66px;">✅</div>
+                <h1>Ставка принята: ${myTeam.finalWager}</h1>
+                <p>Ждём остальные команды и открытие финального вопроса!</p>
+              </div>
+            `;
+          } else {
+            bodyHtml = `
+              <div class="center-area">
+                <h1>🏆 Финальная ставка</h1>
+                <p>Тема: <b>${esc(state.finalQuestion.category)}</b></p>
+                <div class="card" style="width:100%;">
+                  <div class="wager-val" id="wagerDisplay">${Math.round(maxWager / 2)}</div>
+                  <input type="range" id="wagerSlider" min="0" max="${maxWager}" step="50" value="${Math.round(maxWager / 2)}" />
+                  <div style="display:flex; justify-content:space-between; font-size:13px; color:var(--muted);">
+                    <span>0</span>
+                    <span>Макс: ${maxWager}</span>
+                  </div>
+                  <button class="btn-primary" id="btnSendWager">🔒 ПОСТАВИТЬ</button>
+                </div>
+              </div>
+            `;
+          }
+        } else if (state.phase === 'final_question') {
+          const alreadyDone = myTeam.finalAnswer !== null && myTeam.finalAnswer !== undefined;
+          if (alreadyDone) {
+            bodyHtml = `
+              <div class="center-area">
+                <div style="font-size:66px;">📩</div>
+                <h1>Ответ отправлен!</h1>
+                <p>Ваш ответ: «${esc(myTeam.finalAnswer)}»<br/>Смотрим на ТВ!</p>
+              </div>
+            `;
+          } else {
+            bodyHtml = `
+              <div class="center-area">
+                <h1>🏆 Ответ на финал</h1>
+                <div class="q-preview">${esc(state.finalQuestion.text)}</div>
+                <div class="card" style="width:100%;">
+                  <input class="input" id="finalAnsInput" placeholder="Введите ваш ответ…" maxlength="100" />
+                  <button class="btn-primary" id="btnSendFinalAns">🚀 ОТПРАВИТЬ ОТВЕТ</button>
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          bodyHtml = `
+            <div class="center-area">
+              <div style="font-size:74px;">🎆</div>
+              <h1>С Новым 2027 годом!</h1>
+              <p>Смотрите результаты на большом экране!</p>
+            </div>
+          `;
+        }
+
+        root.innerHTML = `
+          ${headerHtml}
+          ${bodyHtml}
+          <div class="conn-bar">${connected ? '🟢 Подключено к игре' : '🔴 Переподключение…'}</div>
+        `;
+
+        const btnLeave = document.getElementById('btnLeave');
+        if (btnLeave) {
+          btnLeave.onclick = () => {
+            teamId = null;
+            localStorage.removeItem('ny_svoya_team_id');
+            send({ type: 'register_phone', teamId: null });
+          };
+        }
+
+        const btnBuzz = document.getElementById('btnBuzz');
+        if (btnBuzz && !btnBuzz.disabled) {
+          const trigger = e => {
+            e.preventDefault();
+            vibrate([40, 20, 60]);
+            send({ type: 'buzz', teamId: myTeam.id });
+          };
+          btnBuzz.addEventListener('touchstart', trigger, { passive: false });
+          btnBuzz.addEventListener('mousedown', trigger);
+        }
+
+        const slider = document.getElementById('wagerSlider');
+        const disp = document.getElementById('wagerDisplay');
+        if (slider && disp) {
+          slider.oninput = () => { disp.textContent = slider.value; };
+          document.getElementById('btnSendWager').onclick = () => {
+            vibrate(40);
+            send({ type: 'submit_final_wager', teamId: myTeam.id, wager: Number(slider.value) });
+          };
+        }
+
+        const btnSendFinalAns = document.getElementById('btnSendFinalAns');
+        if (btnSendFinalAns) {
+          btnSendFinalAns.onclick = () => {
+            const ans = document.getElementById('finalAnsInput').value.trim();
+            if (!ans) return;
+            vibrate(40);
+            send({ type: 'submit_final_answer', teamId: myTeam.id, answer: ans });
+          };
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

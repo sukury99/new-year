@@ -1,0 +1,9 @@
+{
+  "name": "new-year-svoya-igra",
+  "version": "1.0.0",
+  "description": "Новогодняя Своя Игра для семьи (ТВ + телефоны по Wi-Fi + ИИ-ведущий, 0 внешних зависимостей)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

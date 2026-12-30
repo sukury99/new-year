@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎄 Новогодняя Своя Игра — ТВ</title>
+  <link rel="stylesheet" href="/tv.css" />
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="garland" id="garland"></div>
+
+  <div class="app" id="appRoot">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo">🎄</div>
+        <div>
+          <div class="brand-title">НОВОГОДНЯЯ СВОЯ ИГРА 2027</div>
+          <div class="brand-sub" id="connectionBadge">Подключение к серверу…</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="btnRound1" title="Переключить на 1 раунд">Раунд 1</button>
+        <button class="btn" id="btnRound2" title="Переключить на 2 раунд">Раунд 2</button>
+        <button class="btn" id="btnFinal" title="Перейти к Супер-финалу">🏆 Финал</button>
+        <button class="btn" id="btnJoke" title="Шутка от ИИ-ведущего">🎤 Подколка</button>
+        <button class="btn active" id="btnSfx" title="Звуковые эффекты">🔊 Звук</button>
+        <button class="btn" id="btnVoice" title="Озвучка ИИ-ведущего голосом">🗣️ Голос: выкл</button>
+        <button class="btn" id="btnQrModal" title="Показать QR для телефонов">📱 QR</button>
+        <button class="btn" id="btnFullscreen" title="На весь экран (HDMI ТВ)">⛶ ТВ</button>
+      </div>
+    </header>
+
+    <!-- AI Host Banner -->
+    <section class="host-bar">
+      <div class="host-avatar-wrap">
+        <span>🎅</span>
+        <span class="host-mood-badge" id="hostMood">✨</span>
+      </div>
+      <div class="host-speech">
+        <div class="host-name">ИИ-Ведущий • Дед Мороз 2.0</div>
+        <div class="host-text" id="hostText">Загружаем праздничное настроение…</div>
+      </div>
+    </section>
+
+    <!-- Main Stage -->
+    <main class="stage" id="stage"></main>
+
+    <!-- Scoreboard Dock -->
+    <footer class="scoreboard" id="scoreboard"></footer>
+  </div>
+
+  <!-- Quick QR Overlay -->
+  <div id="qrOverlay" style="display:none; position:fixed; inset:0; z-index:80; background:rgba(4,10,28,0.82); backdrop-filter:blur(8px); align-items:center; justify-content:center;">
+    <div class="glass-panel qr-panel" style="max-width:420px; width:90%;">
+      <h2 style="font-size:24px;">📱 Подключить телефон</h2>
+      <div class="qr-box"><img id="modalQrImg" alt="QR" /></div>
+      <div class="join-url" id="modalJoinUrl"></div>
+      <button class="btn btn-gold" id="btnCloseQrModal">Закрыть</button>
+    </div>
+  </div>
+
+  <script src="/qr.js"></script>
+  <script src="/sfx.js"></script>
+  <script src="/tv.js"></script>
+</body>
+</html>
